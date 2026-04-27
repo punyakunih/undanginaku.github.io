@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Wedding of Romeo & Juliet</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'sage': '#7D8E71',
+                        'sage-light': '#A7B29F',
+                        'cream': '#FDFBF7',
+                        'earth': '#4A5D45',
+                    },
+                    fontFamily: {
+                        'wedding': ['"Playfair Display"', 'serif'],
+                        'body': ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Montserrat', sans-serif; background-color: #FDFBF7; color: #4A5D45; overflow-x: hidden; }
+        .font-wedding { font-family: 'Playfair Display', serif; }
+        #cover-overlay { transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1); }
+        .cover-opened { transform: translateY(-100%); }
+
+        /* ANIMASI DAUN JATUH (Ukuran sudah diperbaiki) */
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg) translateX(0px); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(100vh) rotate(360deg) translateX(50px); opacity: 0; }
+        }
+        .leaf-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; overflow: hidden; }
+        .leaf { position: absolute; top: -50px; fill: #7D8E71; opacity: 0; animation: fall linear infinite; }
+
+        /* Gallery Masonry */
+        .gallery-columns { column-count: 2; column-gap: 0.75rem; }
+        .gallery-item { margin-bottom: 0.75rem; break-inside: avoid; }
+    </style>
+</head>
+
+<body x-data="weddingApp()" class="antialiased">
+
+    <div class="leaf-container" x-show="opened" x-cloak>
+        <svg class="leaf" style="left: 10%; animation-duration: 12s; width: 24px; height: 24px;" viewBox="0 0 24 24"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>
+        <svg class="leaf" style="left: 30%; animation-duration: 15s; animation-delay: 2s; width: 18px; height: 18px;" viewBox="0 0 24 24"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>
+        <svg class="leaf" style="left: 60%; animation-duration: 10s; animation-delay: 1s; width: 28px; height: 28px;" viewBox="0 0 24 24"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>
+        <svg class="leaf" style="left: 85%; animation-duration: 18s; animation-delay: 3s; width: 22px; height: 22px;" viewBox="0 0 24 24"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>
+    </div>
+
+    <div id="cover-overlay" :class="opened ? 'cover-opened' : ''"
+        class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-cream text-center px-6"
+        style="background-image: linear-gradient(rgba(253, 251, 247, 0.85), rgba(253, 251, 247, 0.85)), url('https://images.pexels.com/photos/1035665/pexels-photo-1035665.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'); background-size: cover; background-position: center;">
+
+        <div class="space-y-6 relative z-10">
+            <p class="text-sage uppercase tracking-[0.4em] text-[10px] font-bold">The Wedding Celebration Of</p>
+            <h1 class="font-wedding text-5xl md:text-7xl text-earth italic">Romeo & Juliet</h1>
+
+            <div class="mt-10 p-8 rounded-3xl bg-white/50 backdrop-blur-md border border-sage/20 shadow-sm">
+                <p class="mb-2 text-xs text-sage-light uppercase tracking-widest font-bold">Special Guest:</p>
+                <h2 class="text-2xl font-bold text-earth" x-text="namaTamu"></h2>
+            </div>
+
+            <button @click="openInvitation()"
+                class="mt-12 px-12 py-4 bg-earth text-cream font-bold rounded-full shadow-xl uppercase tracking-widest text-[10px] hover:bg-sage transition-all">
+                Buka Undangan
+            </button>
+        </div>
+    </div>
+
+    <main x-show="opened" x-cloak class="max-w-md mx-auto bg-white min-h-screen border-x border-sage/10 relative shadow-2xl">
+        
+        <audio id="audio-bg" loop>
+            <source src="https://files.catbox.moe/gjdefj.mp3" type="audio/mp3">
+        </audio>
+
+        <div class="fixed bottom-6 right-6 z-[110]">
+            <button @click="toggleMusic()" class="bg-white/90 p-4 rounded-full shadow-md border border-sage/20 transition-all active:scale-95">
+                <span x-text="playing ? '🌿' : '🔈'"></span>
+            </button>
+        </div>
+
+        <section class="py-20 text-center px-8 bg-cream">
+            <div data-aos="fade-up">
+                <p class="text-sage-light uppercase tracking-[0.4em] mb-10 text-[10px] font-bold">Save The Date</p>
+                <div class="relative inline-block mb-10">
+                    <div class="absolute -inset-4 border border-dashed border-sage/30 rounded-full animate-[spin_20s_linear_infinite]"></div>
+                    <div class="relative w-64 h-64 mx-auto rounded-full overflow-hidden border-4 border-white shadow-xl">
+                        <img src="https://images.pexels.com/photos/2253879/pexels-photo-2253879.jpeg?auto=compress&cs=tinysrgb&w=600" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <h2 class="font-wedding text-4xl text-earth italic">Romeo & Juliet</h2>
+                <div class="h-px w-20 bg-sage/30 mx-auto my-6"></div>
+                <p class="text-sage font-bold tracking-[0.2em] font-wedding">Senin, 26 Oktober 2026</p>
+            </div>
+        </section>
+
+        <section class="py-20 px-8 text-center bg-white" data-aos="fade-up">
+            <h3 class="font-wedding text-2xl text-sage mb-6 italic">Assalamu’alaikum Wr. Wb.</h3>
+            <p class="text-xs text-sage-light leading-relaxed mb-8 px-4 italic">
+                "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri agar kamu cenderung dan merasa tenteram kepadanya..."
+            </p>
+            <p class="font-bold text-earth tracking-widest uppercase text-[10px]">QS. Ar-Rum: 21</p>
+        </section>
+
+        <section class="py-20 px-8 text-center bg-cream">
+            <h3 class="font-wedding text-3xl text-earth mb-16 italic" data-aos="fade-up">Mempelai</h3>
+            <div class="space-y-16">
+                <div data-aos="fade-right">
+                    <div class="relative w-44 h-44 mx-auto mb-6">
+                        <img src="https://i.pinimg.com/1200x/5c/6e/0d/5c6e0d923f3aa4730a190ed84b01e32a.jpg" class="w-full h-full rounded-full border-4 border-white shadow-lg object-cover">
+                    </div>
+                    <h4 class="font-wedding text-2xl text-earth italic">Romeo Montague</h4>
+                    <p class="text-[10px] text-sage-light uppercase mt-2 tracking-widest font-bold">Putra Bpk. Montague & Ibu Caroline</p>
+                </div>
+                <div class="text-sage font-wedding text-3xl italic" data-aos="zoom-in">dan</div>
+                <div data-aos="fade-left">
+                    <div class="relative w-44 h-44 mx-auto mb-6">
+                        <img src="https://i.pinimg.com/736x/72/11/88/721188b3db8154cb947aa4b0ab5d62a7.jpg" class="w-full h-full rounded-full border-4 border-white shadow-lg object-cover">
+                    </div>
+                    <h4 class="font-wedding text-2xl text-earth italic">Juliet Capulet</h4>
+                    <p class="text-[10px] text-sage-light uppercase mt-2 tracking-widest font-bold">Putri Bpk. Capulet & Ibu Lady Capulet</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 px-6 bg-white text-center">
+            <h3 class="font-wedding text-3xl text-earth mb-10 italic" data-aos="fade-up">Detail Acara</h3>
+            
+            <div class="grid grid-cols-4 gap-2 mb-12" data-aos="zoom-in">
+                <template x-for="(val, unit) in countdown" :key="unit">
+                    <div class="bg-cream p-3 rounded-2xl border border-sage/10 shadow-sm">
+                        <span class="block text-xl font-bold text-sage" x-text="val"></span>
+                        <span class="text-[8px] uppercase font-bold text-sage-light" x-text="unit"></span>
+                    </div>
+                </template>
+            </div>
+
+            <div class="bg-cream p-8 rounded-[2.5rem] border border-sage/10 shadow-sm mb-6" data-aos="fade-up">
+                <h4 class="text-earth font-bold uppercase tracking-widest text-[10px] mb-4">Akad Nikah</h4>
+                <p class="text-2xl font-wedding text-sage mb-4">08.00 - 10.00 WIB</p>
+                <p class="text-xs font-semibold text-earth leading-relaxed mb-6">
+                    <strong>Masjid Agung Al-Azhar</strong><br>
+                    Jl. Sisingamangaraja, Jakarta Selatan
+                </p>
+                <div class="h-44 rounded-2xl overflow-hidden border border-sage/10 mb-6 shadow-inner">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.257484218698!2d106.7979603758866!3d-6.236353993751841!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f140636f328f%3A0x6731d161276a748a!2sMasjid%20Agung%20Al-Azhar!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+                <a href="https://maps.app.goo.gl/3K1hH" target="_blank" class="inline-block px-8 py-3 bg-earth text-cream text-[10px] rounded-full font-bold uppercase tracking-widest shadow-md hover:bg-sage transition-all">Buka Lokasi Map</a>
+            </div>
+        </section>
+
+        <section class="py-20 px-8 bg-cream overflow-hidden">
+            <h3 class="font-wedding text-3xl text-center text-earth mb-12 italic" data-aos="fade-up">Our Love Story</h3>
+            <div class="relative border-l-2 border-sage/20 ml-4 space-y-12">
+                <div class="relative pl-8" data-aos="fade-left">
+                    <span class="absolute -left-[9px] top-0 h-4 w-4 bg-sage rounded-full shadow-md border-2 border-cream"></span>
+                    <h4 class="font-bold text-sage text-sm uppercase mb-3">2021 - Pertemuan Pertama</h4>
+                    <div class="mb-4 rounded-2xl overflow-hidden border border-sage/10 shadow-sm h-48">
+                        <img src="https://images.pexels.com/photos/994605/pexels-photo-994605.jpeg?auto=compress&cs=tinysrgb&w=600" class="w-full h-full object-cover">
+                    </div>
+                    <p class="text-xs text-earth/80 italic leading-relaxed">Berawal dari pertemuan singkat di sebuah kedai kopi yang berujung pada percakapan tak terhingga.</p>
+                </div>
+                <div class="relative pl-8" data-aos="fade-left" data-aos-delay="200">
+                    <span class="absolute -left-[9px] top-0 h-4 w-4 bg-sage rounded-full shadow-md border-2 border-cream"></span>
+                    <h4 class="font-bold text-sage text-sm uppercase mb-3">2026 - Janji Suci</h4>
+                    <div class="mb-4 rounded-2xl overflow-hidden border border-sage/10 shadow-sm h-48">
+                        <img src="https://images.pexels.com/photos/3650455/pexels-photo-3650455.jpeg?auto=compress&cs=tinysrgb&w=600" class="w-full h-full object-cover">
+                    </div>
+                    <p class="text-xs text-earth/80 italic leading-relaxed">Setelah melewati berbagai musim, kami memutuskan untuk melangkah bersama selamanya.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 px-6 bg-white">
+            <h3 class="font-wedding text-3xl text-center text-earth mb-10 italic" data-aos="fade-up">Our Moments</h3>
+            <div class="gallery-columns" data-aos="zoom-in">
+                <div class="gallery-item"><img src="https://images.pexels.com/photos/1444442/pexels-photo-1444442.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-2xl border border-sage/10 shadow-sm"></div>
+                <div class="gallery-item"><img src="https://images.pexels.com/photos/169190/pexels-photo-169190.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-2xl border border-sage/10 shadow-sm"></div>
+                <div class="gallery-item"><img src="https://images.pexels.com/photos/256737/pexels-photo-256737.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-2xl border border-sage/10 shadow-sm"></div>
+                <div class="gallery-item"><img src="https://images.pexels.com/photos/1024993/pexels-photo-1024993.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-2xl border border-sage/10 shadow-sm"></div>
+            </div>
+        </section>
+
+        <section class="py-20 px-8 bg-cream text-center">
+            <h3 class="font-wedding text-3xl text-earth mb-8 italic" data-aos="fade-up">Kado Digital</h3>
+            <div class="space-y-6 max-w-xs mx-auto">
+                <div class="bg-white p-8 rounded-3xl border border-sage/10 shadow-sm relative overflow-hidden" data-aos="zoom-in">
+                    <div class="absolute right-0 bottom-0 opacity-[0.07] text-8xl font-wedding text-sage leading-none -mb-4 -mr-4">BCA</div>
+                    <p class="text-[10px] text-sage uppercase tracking-widest mb-4 font-bold text-left relative z-10">Bank BCA</p>
+                    <h4 class="text-xl font-bold text-earth mb-1 text-left relative z-10">1234567890</h4>
+                    <p class="text-xs text-sage-light text-left mb-6 font-semibold relative z-10">a.n Romeo Montague</p>
+                    <button @click="copyAccount('1234567890')" class="w-full py-3 bg-sage/10 text-sage text-[10px] uppercase font-bold rounded-xl border border-sage/20 hover:bg-sage hover:text-white transition-all relative z-10">Salin Rekening</button>
+                </div>
+            </div>
+            <div x-show="copied" x-transition class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[120] bg-earth text-cream px-6 py-2 rounded-full text-xs font-bold shadow-lg">Berhasil Disalin! ✨</div>
+        </section>
+
+        <section class="py-20 px-8 bg-white">
+            <h3 class="font-wedding text-3xl text-center text-earth mb-12 italic" data-aos="fade-up">RSVP & Ucapan</h3>
+            
+            <div class="space-y-4 mb-10 bg-cream p-6 rounded-3xl shadow-sm border border-sage/10" data-aos="fade-up">
+                <input type="text" x-model="newName" placeholder="Nama Anda" class="w-full p-4 text-sm rounded-xl border-none outline-none focus:ring-1 focus:ring-sage shadow-inner bg-white">
+                <select x-model="newPresence" class="w-full p-4 text-sm rounded-xl border-none outline-none focus:ring-1 focus:ring-sage shadow-inner bg-white">
+                    <option value="" disabled selected>Konfirmasi Kehadiran</option>
+                    <option value="Hadir">Hadir</option>
+                    <option value="Tidak Hadir">Tidak Hadir</option>
+                </select>
+                <textarea x-model="newMessage" rows="4" placeholder="Doa & Ucapan untuk mempelai..." class="w-full p-4 text-sm rounded-xl border-none outline-none focus:ring-1 focus:ring-sage shadow-inner bg-white"></textarea>
+                <button @click="submitMessage()" class="w-full bg-earth text-cream py-4 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-md active:scale-95 transition-all hover:bg-sage">Kirim Ucapan ✨</button>
+            </div>
+
+            <div class="space-y-4 max-h-96 overflow-y-auto pr-2 custom-scrollbar" data-aos="fade-up">
+                <template x-for="(msg, index) in messages" :key="index">
+                    <div class="bg-cream p-5 rounded-2xl border border-sage/5 shadow-sm hover:border-sage/20 transition-all">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-7 h-7 bg-sage/10 rounded-full flex items-center justify-center text-sage text-[10px] font-bold border border-sage/20" x-text="msg.name.charAt(0)"></div>
+                            <div>
+                                <h4 class="text-earth font-bold text-xs uppercase" x-text="msg.name"></h4>
+                                <span class="text-[9px] px-2 py-0.5 rounded-full bg-sage/10 text-sage italic" x-text="msg.presence"></span>
+                            </div>
+                        </div>
+                        <p class="text-xs italic text-earth/70 mt-2 leading-relaxed" x-text="'“' + msg.text + '”'"></p>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <footer class="py-16 text-center bg-cream border-t border-sage/10">
+            <h2 class="font-wedding text-2xl text-earth italic">Romeo & Juliet</h2>
+            <p class="text-[8px] uppercase tracking-[0.4em] mt-2 text-sage-light font-bold">Nature Wedding Series 2026</p>
+            <div class="mt-8 pt-6 border-t border-sage/10">
+                <p class="text-[9px] text-sage uppercase tracking-widest mb-2">Dibuat dengan</p>
+                <a href="index.html" class="text-earth font-bold tracking-[0.2em] text-sm hover:text-sage transition-colors">undanginaku</a>
+                <p class="text-[8px] text-sage-light mt-2 uppercase tracking-widest">Buat undanganmu sendiri →</p>
+            </div>
+        </footer>
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        const SUPABASE_URL = 'https://cuqtufginhhdbmsppggg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1cXR1ZmdpbmhoZGJtc3BwZ2dnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc4NDA0MDAsImV4cCI6MjA4MzQxNjQwMH0.x5cAYwtAgeHLJvf3f3z2pVFQziXTcrXVmsF1t0SlKSc';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function weddingApp() {
+            return {
+                invitationId: 1,
+                opened: false,
+                playing: false,
+                copied: false,
+                newName: '',
+                newMessage: '',
+                newPresence: '',
+                messages: [],
+                namaTamu: new URLSearchParams(window.location.search).get('nama_tamu') || 'Tamu Undangan',
+                countdown: { hari: '00', jam: '00', menit: '00', detik: '00' },
+                targetDate: new Date('2026-10-26T08:00:00').getTime(),
+
+                async fetchMessages() {
+                    const { data, error } = await _supabase.from('ucapan').select('*').eq('id_pengantin', this.invitationId).order('created_at', { ascending: false });
+                    if (!error) this.messages = data;
+                },
+
+                async submitMessage() {
+                    if (!this.newName || !this.newMessage || !this.newPresence) return alert('Mohon lengkapi Nama, Kehadiran, dan Pesan.');
+                    const { error } = await _supabase.from('ucapan').insert([{ id_pengantin: this.invitationId, name: this.newName, text: this.newMessage, presence: this.newPresence }]);
+                    if (!error) {
+                        this.newName = ''; this.newMessage = ''; this.newPresence = '';
+                        await this.fetchMessages();
+                        alert('Pesan Anda Berhasil Dikirim! ✨');
+                    }
+                },
+
+                openInvitation() {
+                    this.opened = true;
+                    this.playing = true;
+                    document.getElementById('audio-bg').play().catch(() => {});
+                    this.startCountdown();
+                    this.fetchMessages();
+                    this.$nextTick(() => { setTimeout(() => { AOS.init({ duration: 1000, once: true }); }, 200); });
+                },
+
+                toggleMusic() {
+                    const audio = document.getElementById('audio-bg');
+                    this.playing ? audio.pause() : audio.play();
+                    this.playing = !this.playing;
+                },
+
+                startCountdown() {
+                    setInterval(() => {
+                        const diff = this.targetDate - new Date().getTime();
+                        if (diff > 0) {
+                            this.countdown.hari = this.fNum(Math.floor(diff / (1000 * 60 * 60 * 24)));
+                            this.countdown.jam = this.fNum(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
+                            this.countdown.menit = this.fNum(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)));
+                            this.countdown.detik = this.fNum(Math.floor((diff % (1000 * 60)) / 1000));
+                        }
+                    }, 1000);
+                },
+
+                copyAccount(num) {
+                    navigator.clipboard.writeText(num).then(() => {
+                        this.copied = true;
+                        setTimeout(() => this.copied = false, 2000);
+                    });
+                },
+                fNum(n) { return n < 10 ? '0' + n : n; }
+            }
+        }
+    </script>
+</body>
+</html>

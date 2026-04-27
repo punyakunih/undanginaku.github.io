@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Wedding of Romeo & Juliet</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'primary': '#4A5D4E', 'secondary': '#C2C9AD', 'accent': '#D4AF37', 'light': '#FBFBF9' },
+                    fontFamily: { 'serif': ['"Playfair Display"', 'serif'], 'sans': ['"Montserrat"', 'sans-serif'], 'cursive': ['"Petit Formal Script"', 'cursive'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Petit+Formal+Script&family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        [x-cloak] { display: none !important; }
+        body { background-color: #FBFBF9; color: #333; overflow-x: hidden; }
+        .bg-paper { background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png'); }
+        .glass { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.3); }
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #4A5D4E; border-radius: 10px; }
+    </style>
+</head>
+<body x-data="weddingApp()" class="antialiased">
+
+    <div x-show="!opened" 
+         x-transition:leave="transition ease-in duration-1000 transform scale-110 opacity-0"
+         class="fixed inset-0 z-[200] flex items-center justify-center bg-white bg-paper text-center p-6">
+        <div class="space-y-8">
+            <p class="tracking-[0.5em] text-[10px] uppercase font-bold text-primary/60">Wedding Invitation</p>
+            <h1 class="font-serif text-5xl md:text-7xl text-primary italic leading-tight">Romeo <br>& Juliet</h1>
+            
+            <div class="glass py-8 px-10 rounded-2xl shadow-sm border border-stone-100">
+                <p class="text-[10px] uppercase tracking-widest text-gray-400 mb-2">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+                <h2 class="text-2xl font-serif text-primary font-bold uppercase tracking-tight" x-text="guestName"></h2>
+            </div>
+
+            <button @click="openInvitation()" class="px-12 py-4 bg-primary text-white text-[10px] font-bold tracking-[0.3em] rounded-full shadow-xl hover:bg-black transition-all active:scale-95">
+                BUKA UNDANGAN
+            </button>
+        </div>
+    </div>
+
+    <main x-show="opened" x-cloak class="max-w-md mx-auto bg-white shadow-2xl relative min-h-screen">
+        
+        <section class="h-screen relative flex items-center justify-center text-center">
+            <img src="https://images.pexels.com/photos/2253879/pexels-photo-2253879.jpeg" class="absolute inset-0 w-full h-full object-cover brightness-75">
+            <div class="relative z-10 text-white space-y-4">
+                <h2 class="font-cursive text-3xl">Save the Date</h2>
+                <h3 class="font-serif text-5xl">26 . 10 . 2026</h3>
+                <div class="w-12 h-[1px] bg-white mx-auto"></div>
+                <p class="tracking-[0.3em] text-[10px] uppercase font-bold">The Wedding of Romeo & Juliet</p>
+            </div>
+        </section>
+
+        <section class="py-24 px-8 text-center bg-paper">
+            <div class="mb-20" data-aos="fade-up">
+                <h3 class="font-serif text-2xl text-primary italic mb-6">Assalamu’alaikum</h3>
+                <p class="text-[11px] text-gray-500 italic px-4">"Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri..."</p>
+            </div>
+
+            <div class="space-y-20">
+                <div data-aos="fade-right">
+                    <img src="https://i.pinimg.com/1200x/5c/6e/0d/5c6e0d923f3aa4730a190ed84b01e32a.jpg" class="w-56 h-72 object-cover mx-auto rounded-t-full shadow-2xl border-8 border-white">
+                    <h4 class="font-serif text-3xl text-primary mt-8">Romeo Montague</h4>
+                    <p class="text-[9px] font-bold text-secondary uppercase mt-2">Putra dari Bpk. Montague & Ibu Caroline</p>
+                </div>
+                <div class="font-serif text-4xl text-secondary italic">&</div>
+                <div data-aos="fade-left">
+                    <img src="https://i.pinimg.com/736x/72/11/88/721188b3db8154cb947aa4b0ab5d62a7.jpg" class="w-56 h-72 object-cover mx-auto rounded-t-full shadow-2xl border-8 border-white">
+                    <h4 class="font-serif text-3xl text-primary mt-8">Juliet Capulet</h4>
+                    <p class="text-[9px] font-bold text-secondary uppercase mt-2">Putri dari Bpk. Capulet & Ibu Lady Capulet</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-24 px-8 bg-primary text-white">
+            <h3 class="font-serif text-3xl text-center italic mb-12">Our Story</h3>
+            <div class="space-y-12 relative border-l border-white/20 ml-4 pl-8">
+                <div data-aos="fade-up">
+                    <div class="absolute -left-[5px] w-2 h-2 bg-accent rounded-full"></div>
+                    <span class="text-[10px] font-bold text-accent uppercase tracking-widest">Februari 2022</span>
+                    <h5 class="font-serif text-lg mt-1 italic">Pertemuan Pertama</h5>
+                    <p class="text-[11px] opacity-60 mt-2">Di sebuah kedai kopi kecil, takdir mempertemukan kita untuk pertama kalinya.</p>
+                </div>
+                <div data-aos="fade-up" data-aos-delay="200">
+                    <div class="absolute -left-[5px] w-2 h-2 bg-accent rounded-full"></div>
+                    <span class="text-[10px] font-bold text-accent uppercase tracking-widest">Mei 2025</span>
+                    <h5 class="font-serif text-lg mt-1 italic">Lamaran</h5>
+                    <p class="text-[11px] opacity-60 mt-2">Satu langkah lebih dekat untuk menyatukan dua hati dalam ikatan suci.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-24 px-8 bg-paper text-center">
+            <h3 class="font-serif text-3xl text-primary italic mb-12">Wedding Event</h3>
+            <div class="grid gap-6">
+                <div class="glass p-8 rounded-3xl" data-aos="flip-up">
+                    <h4 class="font-serif text-xl text-primary mb-4 italic">Akad Nikah</h4>
+                    <p class="text-sm font-bold">Senin, 26 Oktober 2026</p>
+                    <p class="text-xs text-gray-400 mt-1">08.00 - 10.00 WIB</p>
+                    <div class="h-[1px] w-12 bg-primary/10 mx-auto my-6"></div>
+                    <p class="text-xs font-bold uppercase tracking-widest">Masjid Agung Al-Azhar</p>
+                    <p class="text-[10px] text-gray-400 italic mt-1">Jakarta Selatan</p>
+                </div>
+                <div class="glass p-8 rounded-3xl" data-aos="flip-up" data-aos-delay="200">
+                    <h4 class="font-serif text-xl text-primary mb-4 italic">Resepsi</h4>
+                    <p class="text-sm font-bold">11.00 - Selesai</p>
+                    <div class="h-[1px] w-12 bg-primary/10 mx-auto my-6"></div>
+                    <p class="text-xs font-bold uppercase tracking-widest">Grand Ballroom Hotel Mulia</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-24 px-4 bg-white">
+            <h3 class="font-serif text-3xl text-center text-primary italic mb-12">Gallery</h3>
+            <div class="grid grid-cols-2 gap-2">
+                <img src="https://images.pexels.com/photos/1444442/pexels-photo-1444442.jpeg" class="rounded-lg shadow h-40 w-full object-cover" data-aos="zoom-in">
+                <img src="https://images.pexels.com/photos/1024993/pexels-photo-1024993.jpeg" class="rounded-lg shadow h-60 w-full object-cover" data-aos="zoom-in" data-aos-delay="100">
+                <img src="https://images.pexels.com/photos/169190/pexels-photo-169190.jpeg" class="rounded-lg shadow h-60 w-full object-cover -mt-20" data-aos="zoom-in" data-aos-delay="200">
+                <img src="https://images.pexels.com/photos/2253879/pexels-photo-2253879.jpeg" class="rounded-lg shadow h-40 w-full object-cover" data-aos="zoom-in" data-aos-delay="300">
+            </div>
+        </section>
+
+        <section class="py-24 px-8 bg-stone-50">
+            <h3 class="font-serif text-3xl text-center text-primary italic mb-10">Best Wishes</h3>
+            <div class="space-y-4 mb-12">
+                <input x-model="newName" placeholder="Nama Anda" class="w-full p-4 text-xs border-b border-primary/10 outline-none bg-transparent">
+                <textarea x-model="newMessage" rows="3" placeholder="Tulis doa & harapan..." class="w-full p-4 text-xs border-b border-primary/10 outline-none bg-transparent"></textarea>
+                <button @click="submitMessage()" class="w-full bg-primary text-white py-4 rounded-xl text-[10px] font-bold uppercase tracking-[0.3em]">Kirim Ucapan</button>
+            </div>
+            
+            <div class="space-y-6 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                <template x-for="msg in messages">
+                    <div class="p-6 bg-white rounded-2xl border border-stone-100 shadow-sm" data-aos="fade-up">
+                        <h5 class="text-[11px] font-bold text-primary uppercase mb-2" x-text="msg.name"></h5>
+                        <p class="text-[12px] text-gray-500 italic leading-relaxed" x-text="msg.text"></p>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <footer class="py-16 text-center bg-paper border-t border-stone-100">
+            <h2 class="font-serif text-3xl text-primary italic mb-4">R & J</h2>
+            <p class="text-[8px] font-bold tracking-[0.4em] text-gray-300 uppercase">Designed for The Wedding 2026</p>
+            <div class="mt-8 pt-6 border-t border-stone-100">
+                <p class="text-[9px] text-gray-400 uppercase tracking-widest mb-2">Dibuat dengan</p>
+                <a href="index.html" class="text-primary font-bold tracking-[0.2em] text-sm hover:text-secondary transition-colors">undanginaku</a>
+                <p class="text-[8px] text-gray-300 mt-2 uppercase tracking-widest">Buat undanganmu sendiri →</p>
+            </div>
+        </footer>
+
+        <audio id="audio-bg" loop><source src="https://files.catbox.moe/gjdefj.mp3" type="audio/mp3"></audio>
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        const _supabase = supabase.createClient('https://cuqtufginhhdbmsppggg.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1cXR1ZmdpbmhoZGJtc3BwZ2dnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc4NDA0MDAsImV4cCI6MjA4MzQxNjQwMH0.x5cAYwtAgeHLJvf3f3z2pVFQziXTcrXVmsF1t0SlKSc');
+
+        function weddingApp() {
+            return {
+                opened: false, newName: '', newMessage: '', messages: [],
+                guestName: new URLSearchParams(window.location.search).get('nama_tamu') || 'Tamu Kehormatan',
+                
+                async fetchMessages() {
+                    const { data, error } = await _supabase.from('ucapan').select('*').eq('id_pengantin', 1).order('created_at', { ascending: false });
+                    if (!error) this.messages = data;
+                },
+                async submitMessage() {
+                    if (!this.newName || !this.newMessage) return alert('Mohon isi nama dan doa Anda.');
+                    const { error } = await _supabase.from('ucapan').insert([{ id_pengantin: 1, name: this.newName, text: this.newMessage, presence: 'Hadir' }]);
+                    if (!error) { this.newName = ''; this.newMessage = ''; await this.fetchMessages(); }
+                },
+                openInvitation() {
+                    this.opened = true;
+                    setTimeout(() => { 
+                        document.getElementById('audio-bg').play().catch(() => {}); 
+                        AOS.init({ duration: 1200, once: true }); 
+                    }, 300);
+                    this.fetchMessages();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
